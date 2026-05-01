@@ -1,0 +1,8 @@
+{
+    "addTopBarIcon": "Perfect Freehand",
+    "undo": "Undo",
+    "redo": "Redo",
+    "clear": "Clear",
+    "confirmClear": "Are you sure you want to clear the drawing?",
+    "insertFreehand": "Insert Freehand Drawing"
+}
