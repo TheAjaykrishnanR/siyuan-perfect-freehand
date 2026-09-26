@@ -7,13 +7,15 @@
     <link rel="stylesheet" href="app.css">
 </head>
 <body>
-    <button id="drawer-toggle" class="hamburger-btn" title="Toggle Toolbar">
-        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
-    </button>
+    <div class="top-bar">
+        <button id="drawer-toggle" class="top-bar-btn" title="Toggle Toolbar">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+        </button>
+    </div>
 
     <div id="toolbar-drawer" class="drawer">
         <div class="drawer-header">
@@ -21,6 +23,25 @@
             <button id="drawer-close" class="close-btn">&times;</button>
         </div>
         <div class="drawer-content">
+            <div class="drawer-section ai-section">
+                <button id="drawer-ai-export" class="b3-button b3-button--primary ai-export-btn" title="Generate image, upload to workspace, and reference in note for AI Agent">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="6" width="16" height="12" rx="2"></rect>
+                        <circle cx="9" cy="12" r="1.5" fill="currentColor"></circle>
+                        <circle cx="15" cy="12" r="1.5" fill="currentColor"></circle>
+                        <path d="M9 15h6"></path>
+                        <line x1="12" y1="2" x2="12" y2="6"></line>
+                    </svg>
+                    <span>Generate for AI Agent</span>
+                </button>
+                <div class="button-group" style="margin-top: 6px;">
+                    <button id="copy-img" class="b3-button" title="Copy PNG to clipboard">Copy Image</button>
+                    <button id="download-img" class="b3-button" title="Download PNG file">Download</button>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
             <div class="button-group">
                 <button id="undo" class="b3-button">Undo</button>
                 <button id="redo" class="b3-button">Redo</button>
@@ -76,6 +97,7 @@
         </div>
     </div>
 
+    <div id="app-toast" class="toast"></div>
     <svg id="canvas" style="width: 100%; height: 100%; touch-action: none; display: block;"></svg>
     <script src="app.js"></script>
 </body>

@@ -1,0 +1,13 @@
+{
+    "addTopBarIcon": "Perfect Freehand",
+    "undo": "撤销",
+    "redo": "重做",
+    "clear": "清空",
+    "confirmClear": "确定要清空画板吗？",
+    "insertFreehand": "插入手绘板",
+    "generateForAI": "生成 AI 代理图片",
+    "generatingForAI": "正在生成并上传图片...",
+    "imageInsertedSuccess": "图片已生成并插入笔记！Block ID 已复制到剪贴板，请将其提供给 AI 代理。",
+    "agentInboxDocIdTitle": "AI 代理接收文档 ID (可选)",
+    "agentInboxDocIdDesc": "如果留空，图片将直接插入当前手绘板的下方。如果设置，图片将插入该文档中。"
+}

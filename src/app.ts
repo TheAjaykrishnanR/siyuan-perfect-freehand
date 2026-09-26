@@ -183,6 +183,12 @@ window.addEventListener('message', (event) => {
                 console.error(e);
             }
         }
+    } else if (data.type === 'perfect-freehand-generate-ai-success') {
+        setAILoading(false);
+        showToast("✓ Image added to note & ready for AI!");
+    } else if (data.type === 'perfect-freehand-generate-ai-error') {
+        setAILoading(false);
+        showToast(`Export failed: ${data.error || 'Unknown error'}`);
     }
 });
 
@@ -340,6 +346,159 @@ document.getElementById("clear")?.addEventListener("click", () => {
         redoStack = [];
         render();
         save();
+    }
+});
+
+const aiAgentBtn = document.getElementById('ai-agent-btn');
+const drawerAiExport = document.getElementById('drawer-ai-export')!;
+const copyImgBtn = document.getElementById('copy-img')!;
+const downloadImgBtn = document.getElementById('download-img')!;
+const toastEl = document.getElementById('app-toast')!;
+
+let toastTimeout: number;
+function showToast(message: string, duration = 3000) {
+    if (!toastEl) return;
+    toastEl.textContent = message;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = window.setTimeout(() => {
+        toastEl.classList.remove('show');
+    }, duration);
+}
+
+function setAILoading(isLoading: boolean) {
+    if (isLoading) {
+        aiAgentBtn?.classList.add('loading');
+        drawerAiExport?.classList.add('loading');
+        aiAgentBtn?.setAttribute('disabled', 'true');
+        drawerAiExport?.setAttribute('disabled', 'true');
+    } else {
+        aiAgentBtn?.classList.remove('loading');
+        drawerAiExport?.classList.remove('loading');
+        aiAgentBtn?.removeAttribute('disabled');
+        drawerAiExport?.removeAttribute('disabled');
+    }
+}
+
+async function exportToPngBlob(): Promise<Blob | null> {
+    if (strokes.length === 0) return null;
+
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    strokes.forEach(stroke => {
+        stroke.points.forEach(pt => {
+            if (pt[0] < minX) minX = pt[0];
+            if (pt[0] > maxX) maxX = pt[0];
+            if (pt[1] < minY) minY = pt[1];
+            if (pt[1] > maxY) maxY = pt[1];
+        });
+    });
+
+    const padding = 24;
+    minX -= padding;
+    minY -= padding;
+    maxX += padding;
+    maxY += padding;
+
+    const width = maxX - minX;
+    const height = maxY - minY;
+
+    const cloneSvg = svg.cloneNode(true) as SVGSVGElement;
+    cloneSvg.setAttribute('viewBox', `${minX} ${minY} ${width} ${height}`);
+    cloneSvg.setAttribute('width', width.toString());
+    cloneSvg.setAttribute('height', height.toString());
+    
+    // Add white background
+    const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    bg.setAttribute('width', '100%');
+    bg.setAttribute('height', '100%');
+    bg.setAttribute('fill', '#ffffff');
+    cloneSvg.insertBefore(bg, cloneSvg.firstChild);
+
+    const serializer = new XMLSerializer();
+    const svgString = serializer.serializeToString(cloneSvg);
+    
+    const scale = window.devicePixelRatio || 2;
+    const canvas = document.createElement('canvas');
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    const ctx = canvas.getContext('2d')!;
+    ctx.scale(scale, scale);
+
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+            ctx.drawImage(img, 0, 0, width, height);
+            canvas.toBlob((blob) => {
+                URL.revokeObjectURL(img.src);
+                resolve(blob);
+            }, 'image/png');
+        };
+        const svgBlob = new Blob([svgString], {type: 'image/svg+xml;charset=utf-8'});
+        img.src = URL.createObjectURL(svgBlob);
+    });
+}
+
+function getFilename() {
+    return `freehand-${Date.now()}.png`;
+}
+
+async function triggerAIExport() {
+    if (strokes.length === 0) {
+        showToast("Draw something first!");
+        return;
+    }
+    setAILoading(true);
+    showToast("Generating image for AI...");
+    
+    try {
+        const blob = await exportToPngBlob();
+        if (blob) {
+            window.parent.postMessage({
+                type: 'perfect-freehand-generate-ai',
+                blob: blob,
+                filename: getFilename()
+            }, '*');
+        } else {
+            setAILoading(false);
+            showToast("Failed to create image");
+        }
+    } catch (e) {
+        setAILoading(false);
+        showToast("Error generating image");
+        console.error(e);
+    }
+}
+
+aiAgentBtn?.addEventListener('click', triggerAIExport);
+drawerAiExport?.addEventListener('click', triggerAIExport);
+
+copyImgBtn?.addEventListener('click', async () => {
+    try {
+        const blob = await exportToPngBlob();
+        if (blob) {
+            await navigator.clipboard.write([
+                new ClipboardItem({ 'image/png': blob })
+            ]);
+            showToast("Copied image to clipboard");
+        }
+    } catch (e) {
+        showToast("Failed to copy image");
+        console.error(e);
+    }
+});
+
+downloadImgBtn?.addEventListener('click', async () => {
+    const blob = await exportToPngBlob();
+    if (blob) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = getFilename();
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Downloaded image");
     }
 });
 

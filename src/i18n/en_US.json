@@ -4,5 +4,10 @@
     "redo": "Redo",
     "clear": "Clear",
     "confirmClear": "Are you sure you want to clear the drawing?",
-    "insertFreehand": "Insert Freehand Drawing"
+    "insertFreehand": "Insert Freehand Drawing",
+    "generateForAI": "Generate for AI Agent",
+    "generatingForAI": "Materializing image asset for AI Agent...",
+    "imageInsertedSuccess": "Image materialized & referenced! Block ID copied to clipboard for AI Agent.",
+    "agentInboxDocIdTitle": "AI Agent Inbox Document ID (Optional)",
+    "agentInboxDocIdDesc": "Leave empty to insert images directly below the handwriting block in current document. If set, images will be inserted into this document instead."
 }
